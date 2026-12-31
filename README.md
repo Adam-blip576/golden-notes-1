@@ -2,9 +2,11 @@
 
 A browser-based pitch-matching rhythm game. Listen to a note, hum it back, and build a combo.
 
-## Play online
+## Publish with GitHub Pages
 
-Once the GitHub Pages deployment finishes, open:
+In the repository's **Settings → Pages**, set the build source to **GitHub Actions**, then run the **Deploy Golden Notes to GitHub Pages** workflow from the Actions tab (or push to `main`).
+
+After the deployment succeeds, open:
 
 https://adam-blip576.github.io/golden-notes-1/
 
