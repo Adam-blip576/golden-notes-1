@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090817">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Golden Notes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23090817'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%23ffd76a'/%3E%3Ctext x='96' y='121' font-size='100' text-anchor='middle' fill='%23211600' font-family='sans-serif' font-weight='bold'%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
+  <title>Golden Notes</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffd76a;
+      --gold2: #ffb92e;
+      --ink: #090817;
+      --panel: rgba(22, 19, 45, .88);
+      --muted: #bcb8d0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 50% 20%, #24204b 0, #100e25 45%, #070711 100%);
+    }
+
+    button { font: inherit; }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #fff9 50%, transparent 60%),
+        radial-gradient(1px 1px at 80px 120px, #ffe8a8aa 50%, transparent 60%),
+        radial-gradient(1px 1px at 150px 60px, #fff8 50%, transparent 60%);
+      background-size: 190px 170px;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle { to { opacity: .45; } }
+
+    .shell {
+      width: min(100% - 28px, 920px);
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header { text-align: center; margin-bottom: 20px; }
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.25rem);
+      letter-spacing: -.055em;
+      line-height: 1.1;
+      text-shadow: 0 0 30px #ffd76a33;
+    }
+    .subtitle { margin: 8px 0 0; color: var(--muted); }
+    .top-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0 24px;
+      padding: 6px;
+      border: 1px solid #ffffff16;
+      border-radius: 16px;
+      background: #100e25bd;
+    }
+    .nav-button {
+      flex: 1;
+      min-height: 42px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .nav-button[aria-current="page"] {
+      background: linear-gradient(135deg, #ffe69a, var(--gold2));
+      color: #211600;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .home-hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 7vw, 62px);
+      border: 1px solid #ffffff1c;
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 85% 25%, #ffd76a25, transparent 37%),
+        linear-gradient(135deg, #1b1735ed, #0e0c1de8);
+      box-shadow: 0 24px 80px #0005;
+    }
+    .home-hero h2 {
+      max-width: 600px;
+      margin: 0;
+      font-size: clamp(2rem, 6.5vw, 4rem);
+      letter-spacing: -.05em;
+      line-height: 1.03;
+    }
+    .home-hero p {
+      max-width: 520px;
+      margin: 16px 0 23px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    .home-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .home-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .feature-card, .lesson-card {
+      padding: 19px;
+      border: 1px solid #ffffff16;
+      border-radius: 17px;
+      background: var(--panel);
+    }
+    .feature-icon { font-size: 1.5rem; }
+    .feature-card h3, .lesson-card h3 { margin: 9px 0 5px; font-size: 1.05rem; }
+    .feature-card p, .lesson-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .learn-heading { margin: 0 0 16px; }
+    .learn-heading h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); letter-spacing: -.04em; }
+    .learn-heading p { margin: 7px 0 0; color: var(--muted); }
+    .learn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .learn-grid .lesson-card:first-child { grid-column: 1 / -1; }
+    .lesson-kicker {
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .lesson-pitches { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .learn-actions { margin-top: 16px; }
+    .lesson-note {
+      min-width: 72px;
+      min-height: 42px;
+      padding: 0 15px;
+      border: 1px solid #ffd76a66;
+      border-radius: 12px;
+      background: #ffd76a12;
+      color: var(--gold);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lesson-note:hover { background: #ffd76a2a; }
+    .game-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .game-heading h2 { margin: 0; font-size: clamp(1.6rem, 5vw, 2rem); }
+    .game-heading p { margin: 4px 0 0; color: var(--muted); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      padding: 11px 8px;
+      border: 1px solid #ffffff12;
+      border-radius: 14px;
+      background: var(--panel);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .stat-value { display: block; margin-top: 2px; font-size: 1.25rem; font-weight: 800; }
+
+    .game-card {
+      overflow: hidden;
+      border: 1px solid #ffffff1c;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #131127ee, #0b0a18f2);
+      box-shadow: 0 20px 70px #0007, inset 0 1px #ffffff0b;
+    }
+
+    .arena {
+      position: relative;
+      height: min(57vh, 430px);
+      min-height: 290px;
+      overflow: hidden;
+      touch-action: manipulation;
+      background:
+        radial-gradient(ellipse at 50% 100%, #5b3b7d22, transparent 60%),
+        linear-gradient(180deg, #16132b99, #0e0c1d99);
+    }
+    .arena::before {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background: repeating-linear-gradient(to bottom, transparent 0 39px, #ffffff08 40px);
+    }
+    .lane {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 25%;
+      border-left: 1px solid #ffffff0b;
+    }
+    .lane:last-of-type { border-right: 1px solid #ffffff0b; }
+    .lane:nth-child(1) { left: 0; }
+    .lane:nth-child(2) { left: 25%; }
+    .lane:nth-child(3) { left: 50%; }
+    .lane:nth-child(4) { left: 75%; }
+    .lane.active { background: linear-gradient(180deg, transparent, #ffd76a12); }
+    .hit-line {
+      position: absolute;
+      right: 0;
+      bottom: 17%;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ffd76a, #fff3bf, #ffd76a, transparent);
+      box-shadow: 0 0 14px #ffd76a99;
+    }
+    .hit-line::after {
+      position: absolute;
+      inset: -8px 8%;
+      border-radius: 50%;
+      background: #ffd76a16;
+      filter: blur(9px);
+      content: "";
+    }
+    .note {
+      position: absolute;
+      z-index: 2;
+      width: 15%;
+      height: 17px;
+      border: 1px solid #fff9;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffb92e, #fff2ad, #ffd76a);
+      box-shadow: 0 0 18px #ffd76a99, 0 0 5px #fff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .note.hit { animation: pop .22s ease-out forwards; }
+    @keyframes pop {
+      to { opacity: 0; scale: 2.1; }
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #080716a8;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .overlay[hidden] { display: none; }
+    .overlay-content { max-width: 390px; }
+    .overlay h2 { margin: 0 0 7px; font-size: clamp(1.5rem, 6vw, 2rem); }
+    .overlay p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+    .primary, .secondary {
+      color: #211600;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffe69a, var(--gold2));
+      box-shadow: 0 5px 18px #ffb92e33;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary { min-height: 46px; padding: 0 24px; }
+    .primary:hover { filter: brightness(1.08); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    .feedback {
+      height: 25px;
+      padding-top: 3px;
+      color: var(--gold);
+      font-size: .85rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .controls { padding: 13px 14px 15px; }
+    .lane-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+    .pitch-card {
+      min-height: 49px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #fff5;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #292343, #17142e);
+      color: #fff;
+      box-shadow: inset 0 1px #ffffff12;
+      transition: border-color .08s, background .08s;
+    }
+    .pitch-card b { color: var(--gold); font-size: 1.1rem; }
+    .pitch-card.active {
+      border-color: var(--gold);
+      background: #4a3b39;
+    }
+    .mic-readout {
+      min-height: 44px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .mic-readout strong { color: var(--gold); font-size: 1rem; }
+    .mic-readout.listening::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #79e4a2;
+      box-shadow: 0 0 10px #79e4a2;
+      content: "";
+    }
+    .help {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 13px;
+    }
+    .secondary {
+      min-height: 38px;
+      padding: 0 15px;
+      border: 1px solid #ffffff21;
+      background: #17142edb;
+      color: #fff;
+      box-shadow: none;
+      font-size: .85rem;
+    }
+    .secondary:disabled { opacity: .45; cursor: not-allowed; }
+
+    @media (max-width: 420px) {
+      .shell { width: min(100% - 20px, 760px); padding-top: 20px; }
+      .arena { min-height: 270px; }
+      .controls { padding-inline: 10px; }
+      .lane-buttons { gap: 6px; }
+    }
+    @media (max-width: 620px) {
+      .home-features, .learn-grid { grid-template-columns: 1fr; }
+      .learn-grid .lesson-card:first-child { grid-column: auto; }
+      .game-heading { align-items: start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stars" aria-hidden="true"></div>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">A little rhythm game</p>
+      <h1>Golden Notes <span aria-hidden="true">♪</span></h1>
+      <p class="subtitle">Find your pitch. Find your rhythm. Have a little fun.</p>
+    </header>
+
+    <nav class="top-nav" aria-label="Main navigation">
+      <button class="nav-button" data-view="home" aria-current="page">Home</button>
+      <button class="nav-button" data-view="play">Play</button>
+      <button class="nav-button" data-view="learn">Learn</button>
+    </nav>
+
+    <section class="view active" id="home-view" aria-labelledby="home-title">
+      <div class="home-hero">
+        <p class="eyebrow">Your voice is the instrument</p>
+        <h2 id="home-title">Hear a note.<br>Sing it back.</h2>
+        <p>Golden Notes turns pitch practice into a tiny rhythm challenge. Listen to each cue, match it with your voice, and build your streak one note at a time.</p>
+        <div class="home-actions">
+          <button class="primary" data-go="play">Play a round</button>
+          <button class="secondary" data-go="learn">Learn the notes</button>
+        </div>
+      </div>
+      <div class="home-features">
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎧</span>
+          <h3>Listen closely</h3>
+          <p>Each falling note plays a clear tone to guide your voice.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎙️</span>
+          <h3>Sing to match</h3>
+          <p>Your microphone checks pitch and gives you instant feedback.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">✨</span>
+          <h3>Practice at your pace</h3>
+          <p>Explore the note guide first, then try a 45-second round.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="play-view" aria-labelledby="play-title" hidden>
+      <div class="game-heading">
+        <div>
+          <h2 id="play-title">Play a round</h2>
+          <p>Hum each matching pitch when its note reaches the line.</p>
+        </div>
+      </div>
+      <section class="stats" aria-label="Game stats">
+        <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat"><span class="stat-label">Combo</span><span class="stat-value" id="combo">0</span></div>
+        <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="time">45</span></div>
+      </section>
+
+      <section class="game-card" aria-label="Golden Notes game">
+        <div class="arena" id="arena" aria-label="Four-lane note field">
+          <div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div>
+          <div class="hit-line"></div>
+          <div class="overlay" id="overlay">
+            <div class="overlay-content">
+              <h2 id="overlay-title">Ready to play?</h2>
+              <p id="overlay-copy">Allow microphone access, listen to the note cues, and hum the matching pitch when a note reaches the line.</p>
+              <button class="primary" id="enable-mic">Enable microphone</button>
+              <button class="primary" id="start" hidden disabled>Start game</button>
+            </div>
+          </div>
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="controls">
+          <div class="lane-buttons" aria-label="Target pitches">
+            <div class="pitch-card" data-lane="0"><b>C4</b></div>
+            <div class="pitch-card" data-lane="1"><b>D4</b></div>
+            <div class="pitch-card" data-lane="2"><b>E4</b></div>
+            <div class="pitch-card" data-lane="3"><b>G4</b></div>
+          </div>
+          <div class="mic-readout" id="mic-readout" aria-live="polite">Microphone is off</div>
+          <p class="help">Hum the cue at the right pitch as it crosses the line. Headphones help prevent speaker feedback.</p>
+          <div class="toolbar">
+            <button class="secondary" id="pause" disabled>Pause</button>
+            <button class="secondary" id="sound" aria-pressed="true">Sound: On</button>
+            <button class="secondary" id="mic-stop" disabled>Stop mic</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="learn-view" aria-labelledby="learn-title" hidden>
+      <div class="learn-heading">
+        <p class="eyebrow">A quick guide</p>
+        <h2 id="learn-title">Learn the notes</h2>
+        <p>Get familiar with the four pitches before you play. Tap a note to hear its sound.</p>
+      </div>
+      <div class="learn-grid">
+        <article class="lesson-card">
+          <span class="lesson-kicker">The note set</span>
+          <h3>Meet C4, D4, E4 &amp; G4</h3>
+          <p>These notes are your targets in the game. Listen to each one, then try humming it back. The live tuner will show the closest note it hears.</p>
+          <div class="lesson-pitches">
+            <button class="lesson-note" data-pitch="0">♪ C4</button>
+            <button class="lesson-note" data-pitch="1">♪ D4</button>
+            <button class="lesson-note" data-pitch="2">♪ E4</button>
+            <button class="lesson-note" data-pitch="3">♪ G4</button>
+          </div>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-kicker">1 · Listen</span>
+          <h3>Find the note by ear</h3>
+          <p>Tap a pitch button and listen to the tone. Try a few notes in a row to hear how higher and lower pitches feel.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-kicker">2 · Match</span>
+          <h3>Hum gently and steadily</h3>
+          <p>Hold the pitch for a moment. A quiet room and headphones make it easier for the microphone to hear your voice accurately.</p>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-kicker">3 · Play</span>
+          <h3>Watch the golden line</h3>
+          <p>Sing the matching pitch as its note crosses the line. Closer timing and pitch accuracy earn more points and keep your combo going.</p>
+          <div class="home-actions learn-actions">
+            <button class="primary" data-go="play">Try a round</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const GAME_LENGTH = 45;
+      const TRAVEL_MS = 1550;
+      const HIT_WINDOW_MS = 190;
+      const PITCHES = [
+        { name: "C4", midi: 60, frequency: 261.63 },
+        { name: "D4", midi: 62, frequency: 293.66 },
+        { name: "E4", midi: 64, frequency: 329.63 },
+        { name: "G4", midi: 67, frequency: 392.00 }
+      ];
+      const arena = document.getElementById("arena");
+      const overlay = document.getElementById("overlay");
+      const overlayTitle = document.getElementById("overlay-title");
+      const overlayCopy = document.getElementById("overlay-copy");
+      const enableMicButton = document.getElementById("enable-mic");
+      const startButton = document.getElementById("start");
+      const pauseButton = document.getElementById("pause");
+      const soundButton = document.getElementById("sound");
+      const micStopButton = document.getElementById("mic-stop");
+      const micReadout = document.getElementById("mic-readout");
+      const views = [...document.querySelectorAll(".view")];
+      const navButtons = [...document.querySelectorAll(".nav-button")];
+      const scoreDisplay = document.getElementById("score");
+      const comboDisplay = document.getElementById("combo");
+      const timeDisplay = document.getElementById("time");
+      const feedback = document.getElementById("feedback");
+      const laneElements = [...arena.querySelectorAll(".lane")];
+      const pitchCards = [...document.querySelectorAll(".pitch-card")];
+      let notes = [];
+      let state = "ready";
+      let startedAt = 0;
+      let pausedAt = 0;
+      let elapsedBeforePause = 0;
+      let score = 0;
+      let combo = 0;
+      let raf = 0;
+      let soundOn = true;
+      let audioContext;
+      let analyser;
+      let micStream;
+      let micSource;
+      let audioBuffer;
+      let feedbackTimer = 0;
+      let stableLane = -1;
+      let stableSince = 0;
+      let stableCents = 0;
+      let lastAttemptedNote = null;
+      let currentView = "home";
+
+      function showView(name, updateLocation = true) {
+        if (!views.some(view => view.id === `${name}-view`)) return;
+        if (currentView === "play" && name !== "play" && state === "playing") togglePause();
+        currentView = name;
+        for (const view of views) {
+          const active = view.id === `${name}-view`;
+          view.classList.toggle("active", active);
+          view.hidden = !active;
+        }
+        for (const button of navButtons) {
+          if (button.dataset.view === name) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        }
+        if (updateLocation && location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function makeChart() {
+        const chart = [];
+        const beat = 545;
+        const patterns = [0, 2, 1, 3, 0, 1, 2, 3, 1, 0, 3, 2, 0, 3, 1, 2];
+        for (let i = 0; i < 82; i++) {
+          if (i % 4 !== 3 || i % 8 === 7) {
+            chart.push({ lane: patterns[i % patterns.length], hitAt: 1100 + i * beat, hit: false, missed: false, element: null, cued: false });
+          }
+          if (i > 8 && i % 12 === 5) {
+            chart.push({ lane: (patterns[i % patterns.length] + 2) % 4, hitAt: 1100 + i * beat + beat / 2, hit: false, missed: false, element: null, cued: false });
+          }
+        }
+        return chart;
+      }
+
+      function updateStats(remaining) {
+        scoreDisplay.textContent = score.toLocaleString();
+        comboDisplay.textContent = combo;
+        timeDisplay.textContent = Math.max(0, Math.ceil(remaining / 1000));
+      }
+
+      function say(text) {
+        feedback.textContent = text;
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => { feedback.textContent = ""; }, 700);
+      }
+
+      function beep(frequency, duration = .08, type = "sine") {
+        if (!soundOn) return;
+        try {
+          audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+          if (audioContext.state === "suspended") audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = type;
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(.12, audioContext.currentTime + .01);
+          gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + duration);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + duration);
+        } catch (error) {
+          console.warn("Audio playback is unavailable.", error);
+        }
+      }
+
+      async function enableMicrophone() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          micReadout.textContent = "Microphone access needs a supported browser on HTTPS or localhost.";
+          return;
+        }
+        enableMicButton.disabled = true;
+        enableMicButton.textContent = "Requesting microphone…";
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+          audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+          await audioContext.resume();
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 4096;
+          analyser.smoothingTimeConstant = 0;
+          audioBuffer = new Float32Array(analyser.fftSize);
+          micSource = audioContext.createMediaStreamSource(micStream);
+          micSource.connect(analyser);
+          micReadout.textContent = "Listening — hum a pitch";
+          micReadout.classList.add("listening");
+          enableMicButton.hidden = true;
+          startButton.hidden = false;
+          startButton.disabled = false;
+          micStopButton.disabled = false;
+          overlayTitle.textContent = "Microphone ready";
+          overlayCopy.textContent = "Listen to each note cue, then hum its pitch steadily as it reaches the golden line.";
+        } catch (error) {
+          console.error("Microphone setup failed.", error);
+          micStream?.getTracks().forEach(track => track.stop());
+          micStream = null;
+          micReadout.textContent = error.name === "NotAllowedError"
+            ? "Microphone permission was denied. Allow access in your browser and try again."
+            : "Could not start the microphone. Check that it is connected and try again.";
+          enableMicButton.disabled = false;
+          enableMicButton.textContent = "Try microphone again";
+        }
+      }
+
+      function stopMicrophone() {
+        if (state === "playing" || state === "paused" || state === "finished") {
+          cancelAnimationFrame(raf);
+          state = "ready";
+          pauseButton.disabled = true;
+          pauseButton.textContent = "Pause";
+          overlayTitle.textContent = "Microphone stopped";
+          overlayCopy.textContent = "Enable microphone access to start a new round.";
+          startButton.hidden = true;
+          startButton.textContent = "Start game";
+          overlay.hidden = false;
+        }
+        notes.forEach(note => note.element?.remove());
+        notes = [];
+        micStream?.getTracks().forEach(track => track.stop());
+        micSource?.disconnect();
+        micStream = null;
+        micSource = null;
+        analyser = null;
+        audioBuffer = null;
+        micReadout.textContent = "Microphone is off";
+        micReadout.classList.remove("listening");
+        micStopButton.disabled = true;
+        enableMicButton.hidden = false;
+        enableMicButton.disabled = false;
+        enableMicButton.textContent = "Enable microphone";
+        stableLane = -1;
+        pitchCards.forEach(card => card.classList.remove("active"));
+      }
+
+      function detectPitch() {
+        if (!analyser || !audioBuffer) return null;
+        analyser.getFloatTimeDomainData(audioBuffer);
+        let energy = 0;
+        for (const sample of audioBuffer) energy += sample * sample;
+        const rms = Math.sqrt(energy / audioBuffer.length);
+        if (rms < .012) return null;
+
+        const sampleRate = audioContext.sampleRate;
+        const minTau = Math.floor(sampleRate / 500);
+        const maxTau = Math.min(Math.floor(sampleRate / 180), Math.floor(audioBuffer.length / 2));
+        const difference = new Float32Array(maxTau + 1);
+        let runningSum = 0;
+        const length = audioBuffer.length - maxTau;
+        for (let tau = 1; tau <= maxTau; tau++) {
+          let sum = 0;
+          for (let i = 0; i < length; i++) {
+            const delta = audioBuffer[i] - audioBuffer[i + tau];
+            sum += delta * delta;
+          }
+          runningSum += sum;
+          difference[tau] = runningSum === 0 ? 1 : sum * tau / runningSum;
+        }
+        let tau = minTau;
+        while (tau <= maxTau && difference[tau] >= .16) tau++;
+        if (tau > maxTau) return null;
+        while (tau < maxTau && difference[tau + 1] < difference[tau]) tau++;
+        if (difference[tau] > .3) return null;
+
+        const left = difference[tau - 1] ?? difference[tau];
+        const center = difference[tau];
+        const right = difference[tau + 1] ?? center;
+        const denominator = 2 * (2 * center - right - left);
+        const adjustment = denominator === 0 ? 0 : (right - left) / denominator;
+        const frequency = sampleRate / (tau + adjustment);
+        if (!Number.isFinite(frequency) || frequency < 180 || frequency > 500) return null;
+        return frequency;
+      }
+
+      function pitchMatch(frequency) {
+        if (!frequency) return null;
+        const midi = 69 + 12 * Math.log2(frequency / 440);
+        let best = null;
+        for (let lane = 0; lane < PITCHES.length; lane++) {
+          const cents = (midi - PITCHES[lane].midi) * 100;
+          if (!best || Math.abs(cents) < Math.abs(best.cents)) best = { lane, cents };
+        }
+        return Math.abs(best.cents) <= 40 ? best : { ...best, outOfTune: true };
+      }
+
+      function registerHit(note, now, cents) {
+        const difference = Math.abs(note.hitAt - now);
+        const quality = difference < 65 ? "Perfect" : difference < 125 ? "Great" : "Good";
+        const accuracyBonus = Math.max(0, 40 - Math.abs(cents));
+        const points = (difference < 65 ? 300 : difference < 125 ? 180 : 100) + Math.round(accuracyBonus);
+        note.hit = true;
+        note.element?.classList.add("hit");
+        setTimeout(() => note.element?.remove(), 230);
+        score += points + Math.floor(combo / 10) * 10;
+        combo++;
+        say(`${quality} · ${PITCHES[note.lane].name} · +${points}`);
+        beep(880, .08);
+        updateStats(GAME_LENGTH * 1000 - now);
+      }
+
+      function readMicrophone(now) {
+        const frequency = detectPitch();
+        const match = pitchMatch(frequency);
+        if (!match) {
+          stableLane = -1;
+          stableSince = 0;
+          pitchCards.forEach(card => card.classList.remove("active"));
+          micReadout.textContent = "Listening — hum a pitch";
+          return;
+        }
+
+        const pitch = PITCHES[match.lane];
+        const centsText = `${match.cents >= 0 ? "+" : ""}${Math.round(match.cents)}¢`;
+        micReadout.textContent = `Detected ${pitch.name} · ${centsText}${match.outOfTune ? " (tune closer)" : ""}`;
+        pitchCards.forEach((card, index) => card.classList.toggle("active", index === match.lane));
+        if (match.outOfTune) {
+          stableLane = -1;
+          stableSince = 0;
+          return;
+        }
+
+        if (stableLane !== match.lane || Math.abs(stableCents - match.cents) > 25) {
+          stableLane = match.lane;
+          stableSince = now;
+        }
+        stableCents = match.cents;
+        if (now - stableSince < 90) return;
+
+        const candidate = notes
+          .filter(note => note.lane === match.lane && !note.hit && !note.missed)
+          .sort((a, b) => Math.abs(a.hitAt - now) - Math.abs(b.hitAt - now))[0];
+        if (candidate && Math.abs(candidate.hitAt - now) <= HIT_WINDOW_MS && candidate !== lastAttemptedNote) {
+          lastAttemptedNote = candidate;
+          registerHit(candidate, now, match.cents);
+        }
+      }
+
+      function beginGame() {
+        if (!analyser) return;
+        cancelAnimationFrame(raf);
+        notes.forEach(note => note.element?.remove());
+        notes = makeChart();
+        score = 0;
+        combo = 0;
+        elapsedBeforePause = 0;
+        lastAttemptedNote = null;
+        startedAt = performance.now();
+        state = "playing";
+        overlay.hidden = true;
+        pauseButton.disabled = false;
+        pauseButton.textContent = "Pause";
+        say("Good luck!");
+        updateStats(GAME_LENGTH * 1000);
+        raf = requestAnimationFrame(tick);
+      }
+
+      function finishGame() {
+        state = "finished";
+        cancelAnimationFrame(raf);
+        pauseButton.disabled = true;
+        overlayTitle.textContent = "Beautifully played!";
+        overlayCopy.textContent = `You scored ${score.toLocaleString()} points. Ready for another round?`;
+        startButton.textContent = "Play again";
+        overlay.hidden = false;
+        beep(660, .22);
+      }
+
+      function togglePause() {
+        if (state === "playing") {
+          state = "paused";
+          pausedAt = performance.now();
+          cancelAnimationFrame(raf);
+          pauseButton.textContent = "Resume";
+          overlayTitle.textContent = "Take a breath";
+          overlayCopy.textContent = "Your notes are waiting. Resume when you're ready.";
+          startButton.textContent = "Resume";
+          overlay.hidden = false;
+        } else if (state === "paused") {
+          elapsedBeforePause += performance.now() - pausedAt;
+          startedAt = performance.now();
+          state = "playing";
+          pauseButton.textContent = "Pause";
+          overlay.hidden = true;
+          raf = requestAnimationFrame(tick);
+        }
+      }
+
+      function tick(timestamp) {
+        if (state !== "playing") return;
+        const elapsed = timestamp - startedAt + elapsedBeforePause;
+        const remaining = GAME_LENGTH * 1000 - elapsed;
+        const arenaHeight = arena.clientHeight;
+        const hitY = arenaHeight * .83;
+        const spawnY = -18;
+        for (const note of notes) {
+          if (note.hit || note.missed) continue;
+          const start = note.hitAt - TRAVEL_MS;
+          if (elapsed < start) continue;
+          if (!note.element) {
+            note.element = document.createElement("div");
+            note.element.className = "note";
+            note.element.setAttribute("aria-hidden", "true");
+            arena.appendChild(note.element);
+            if (!note.cued) {
+              note.cued = true;
+              beep(PITCHES[note.lane].frequency, .16);
+            }
+          }
+          const progress = Math.max(0, Math.min(1, (elapsed - start) / TRAVEL_MS));
+          const x = (note.lane + .5) * 25;
+          note.element.style.left = `${x}%`;
+          note.element.style.top = `${spawnY + (hitY - spawnY) * progress}px`;
+          if (elapsed > note.hitAt + HIT_WINDOW_MS) {
+            note.missed = true;
+            note.element.remove();
+            combo = 0;
+            say("Missed note");
+          }
+        }
+        readMicrophone(elapsed);
+        updateStats(remaining);
+        if (remaining <= 0) {
+          finishGame();
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      }
+
+      navButtons.forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+      document.querySelectorAll("[data-go]").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.go));
+      });
+      document.querySelectorAll(".lesson-note").forEach(button => {
+        button.addEventListener("click", () => {
+          const pitch = PITCHES[Number(button.dataset.pitch)];
+          if (pitch) beep(pitch.frequency, .38);
+        });
+      });
+      window.addEventListener("hashchange", () => showView(location.hash.slice(1) || "home", false));
+      enableMicButton.addEventListener("click", enableMicrophone);
+      startButton.addEventListener("click", () => {
+        if (state === "paused") togglePause();
+        else beginGame();
+      });
+      micStopButton.addEventListener("click", stopMicrophone);
+      pauseButton.addEventListener("click", togglePause);
+      soundButton.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundButton.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+        soundButton.setAttribute("aria-pressed", String(soundOn));
+        if (soundOn) beep(660);
+      });
+      updateStats(GAME_LENGTH * 1000);
+      showView(location.hash.slice(1) || "home", false);
+    })();
+  </script>
+</body>
+</html>
